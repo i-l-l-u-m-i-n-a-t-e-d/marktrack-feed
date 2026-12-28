@@ -5,3 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Named here because Netlify adds it by itself only when it recognises Next.js during the import. Without it the raw
+# build folder is published and every page is a 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

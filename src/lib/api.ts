@@ -39,7 +39,8 @@ function failure(status: number, code: string, data?: unknown) {
   return json({ error: { code, message: MESSAGES[code] ?? MESSAGES.SERVER_ERROR, ...(data === undefined ? {} : { data }) } } satisfies ApiErrorBody, status);
 }
 
-function toResponse(error: unknown) {
+function toResponse(error: unknown, request: Request) {
+  if (request.signal.aborted) return new Response(null, { status: 499 }); // the visitor left, nobody reads the answer
   if (error instanceof z.ZodError) {
     const issues = error.issues.map((issue) => ({ field: issue.path.join("."), code: issue.message, line: issue.code === "custom" ? issue.params?.line ?? null : null }));
     return failure(422, "INVALID_INPUT", { issues });
@@ -66,7 +67,7 @@ export function readRoute<P extends object = object>(handler: (request: Request,
       checkId(params);
       return json(await handler(request, params));
     } catch (error) {
-      return toResponse(error);
+      return toResponse(error, request);
     }
   };
 }
@@ -81,7 +82,7 @@ export function writeRoute<P extends object = object>(handler: (user: CurrentUse
       checkId(params);
       return json(await handler(user, request, params), status);
     } catch (error) {
-      return toResponse(error);
+      return toResponse(error, request);
     }
   };
 }

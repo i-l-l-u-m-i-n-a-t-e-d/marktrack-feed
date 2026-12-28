@@ -31,3 +31,15 @@ describe("three-way merge", () => {
   it("reports a real clash", () => { const m = mergeEdits(base, "Intro.\n\nMine.\n\nEnd.", "Intro.\n\nTheirs.\n\nEnd."); expect(m.clean).toBe(false); expect(m.blocks.find((x) => x.type === "conflict")).toMatchObject({ mine: "Mine.", theirs: "Theirs.", base: "Middle." }); });
   it("does not clash when both made the same edit", () => expect(mergeEdits(base, "Intro.\n\nSame.\n\nEnd.", "Intro.\n\nSame.\n\nEnd.").clean).toBe(true));
 });
+
+describe("limits", () => {
+  it("two long unrelated texts are compared quickly and without losing a character", () => {
+    const text = (seed: number) => Array.from({ length: 5000 }, (_, i) => ((i * 7919 + seed) % 99991).toString(36)).join(" ").slice(0, 20_000);
+    const [before, after] = [`Same start. ${text(1)} Same end.`, `Same start. ${text(50_000)} Same end.`];
+    const started = performance.now();
+    const parts = diffProse(before, after);
+    expect(performance.now() - started).toBeLessThan(1500);
+    expect(parts.filter((p) => p.type !== "added").map((p) => p.text).join("")).toBe(before);
+    expect(parts.filter((p) => p.type !== "removed").map((p) => p.text).join("")).toBe(after);
+  });
+});

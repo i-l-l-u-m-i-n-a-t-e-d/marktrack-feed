@@ -114,13 +114,15 @@ async function spend(userId: string, kind: keyof typeof BUDGETS) {
   if (rows[0].count > BUDGETS[kind]) throw new DomainError(429, "RATE_LIMITED");
 }
 
-/** Runs a change in one transaction. The budget is counted alongside and cancels the change when it is used up. */
+/**
+ * Runs a change in one transaction. The budget is counted while the connection opens, which costs no
+ * extra time, and nothing in `fn` starts before it is known to be free.
+ */
 export function change<T>(user: CurrentUser, kind: keyof typeof BUDGETS, fn: (tx: Db) => Promise<T>): Promise<T> {
   const budget = spend(user.id, kind);
-  budget.catch(() => {}); // reported below, inside the transaction
+  budget.catch(() => {}); // reported inside the transaction, or not at all when connecting fails first
   return withTransaction(async (tx) => {
-    const result = await fn(tx);
     await budget;
-    return result;
+    return fn(tx);
   });
 }

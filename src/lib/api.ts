@@ -126,3 +126,9 @@ export function change<T>(user: CurrentUser, kind: keyof typeof BUDGETS, fn: (tx
     return fn(tx);
   });
 }
+
+/** The same for a change that is one statement and needs no transaction. */
+export async function quickChange<T>(user: CurrentUser, kind: keyof typeof BUDGETS, fn: (db: Db) => Promise<T>): Promise<T> {
+  await spend(user.id, kind);
+  return fn(getDb());
+}

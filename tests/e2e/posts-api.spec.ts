@@ -11,7 +11,7 @@ test("anyone can edit and trash someone else's post, and it stays signed and rev
 
   const late = await ann.api.patch(`/api/posts/${created.id}`, { data: { title: "Tap water", body: "Another idea.", expectedVersion: 1 } });
   expect(late.status()).toBe(409);
-  expect((await late.json()).error).toMatchObject({ code: "EDIT_CONFLICT", data: { base: { versionNumber: 1 }, current: { versionNumber: 2, bodyMarkdown: "Free tap water, everywhere." } } });
+  expect((await late.json()).error).toMatchObject({ code: "EDIT_CONFLICT", data: { base: { version: 1 }, current: { version: 2, body: "Free tap water, everywhere." } } });
 
   expect(await (await ben.api.delete(`/api/posts/${created.id}`, { data: { reason: "Off topic" } })).json()).toMatchObject({ trashed: { by: { username: ben.username }, reason: "Off topic" } });
   expect(await (await ann.api.post(`/api/posts/${created.id}/restore`)).json()).toMatchObject({ trashed: null, version: 2 });
@@ -24,7 +24,7 @@ test("two saves at the same moment: one wins, the other gets both texts", async 
   const save = (api: typeof ann.api, body: string) => api.patch(`/api/posts/${post.id}`, { data: { title: null, body, expectedVersion: 1 } });
   const results = await Promise.all([save(ann.api, "From Ann"), save(ben.api, "From Ben")]);
   expect(results.map((r) => r.status()).sort()).toEqual([200, 409]);
-  expect((await results.find((r) => r.status() === 409)!.json()).error.data.base.bodyMarkdown).toBe("Start");
+  expect((await results.find((r) => r.status() === 409)!.json()).error.data.base.body).toBe("Start");
 });
 
 test("text only: pictures, HTML and unsafe links are refused by the server", async ({ baseURL }) => {

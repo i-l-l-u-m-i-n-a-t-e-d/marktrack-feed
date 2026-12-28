@@ -1,6 +1,9 @@
 "use client";
+import { loadPage } from "@/lib/client-api";
 import { useActionState } from "react";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { signIn, signUp, type AuthFailure } from "@/lib/auth/client";
 import { safeReturnTo } from "@/lib/auth/return-to";
 
@@ -29,25 +32,28 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: strin
     const failure = mode === "login" ? await signIn(parsed.data as z.infer<typeof signInSchema>) : await signUp(parsed.data as z.infer<typeof signUpSchema>);
     if (failure) return { values, ...place(failure) };
     // A full page load, so nothing rendered for a guest survives.
-    window.location.assign(safeReturnTo(next));
+    loadPage(safeReturnTo(next));
     return new Promise<State>(() => {}); // stay pending until the browser leaves
   }, { fields: {}, form: null, values: {} });
 
-  const field = (name: string, label: string, props: React.ComponentProps<"input">) => (
-    <p>
-      <label htmlFor={name}>{label}</label>
-      <input id={name} name={name} defaultValue={state.values[name]} aria-invalid={!!state.fields[name]} aria-describedby={state.fields[name] ? `${name}-error` : undefined} {...props} />
-      {state.fields[name] && <span id={`${name}-error`}>{state.fields[name]}</span>}
-    </p>
-  );
+  const field = (name: string, label: string, props: React.ComponentProps<"input"> & { hint?: string }) => {
+    const { hint, ...input } = props, error = state.fields[name];
+    return (
+      <div>
+        <label htmlFor={name} className="mb-1.5 block font-medium">{label}</label>
+        <Input id={name} name={name} defaultValue={state.values[name]} aria-invalid={!!error} aria-describedby={error || hint ? `${name}-note` : undefined} {...input} />
+        {(error || hint) && <p id={`${name}-note`} className={error ? "mt-1.5 text-meta text-destructive" : "mt-1.5 text-meta text-muted-foreground"}>{error ?? hint}</p>}
+      </div>
+    );
+  };
   return (
-    <form action={submit} noValidate>
+    <form action={submit} noValidate className="grid gap-5">
       {mode === "signup" && field("name", "Name", { autoComplete: "name" })}
-      {mode === "signup" && field("username", "Username", { autoComplete: "username", autoCapitalize: "none", spellCheck: false })}
+      {mode === "signup" && field("username", "Username", { autoComplete: "username", autoCapitalize: "none", spellCheck: false, hint: "Signs your edits. Letters, digits and underscores." })}
       {field("email", "Email", { type: "email", autoComplete: "email" })}
-      {field("password", "Password", { type: "password", autoComplete: mode === "login" ? "current-password" : "new-password" })}
-      {state.form && <p role="alert">{state.form}</p>}
-      <button disabled={pending}>{mode === "login" ? "Log in" : "Create account"}</button>
+      {field("password", "Password", { type: "password", autoComplete: mode === "login" ? "current-password" : "new-password", hint: mode === "signup" ? "At least 8 characters." : undefined })}
+      {state.form && <p role="alert" className="rounded-md bg-destructive-subtle px-3 py-2 text-destructive-subtle-fg">{state.form}</p>}
+      <Button type="submit" className="h-10 w-full" disabled={pending}>{pending ? "One moment…" : mode === "login" ? "Log in" : "Create account"}</Button>
     </form>
   );
 }

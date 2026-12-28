@@ -31,7 +31,7 @@ describe("posts and versions", () => {
     const p = await seed();
     await tx((t) => updatePost(t, { postId: p.id, editorId: "b", expectedVersion: 1, body: "From B" }));
     const err = await tx((t) => updatePost(t, { postId: p.id, editorId: "c", expectedVersion: 1, body: "From C" })).catch((e) => e);
-    expect(err).toMatchObject({ status: 409, code: "EDIT_CONFLICT", data: { base: { versionNumber: 1 }, current: { versionNumber: 2, bodyMarkdown: "From B" } } });
+    expect(err).toMatchObject({ status: 409, code: "EDIT_CONFLICT", data: { base: { version: 1 }, current: { version: 2, body: "From B" } } });
     expect((await db.select().from(s.posts))[0]).toMatchObject({ currentVersion: 2, bodyMarkdown: "From B" });
   });
   it("saving without changes creates no version", async () => {

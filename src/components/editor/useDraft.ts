@@ -15,6 +15,9 @@ function write(key: string, value: string | null) {
 }
 const subscribe = (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; };
 
+/** Puts back text that could not be sent, unless something new was typed in the meantime. */
+export function giveBack(key: string, text: string) { if (read(key) === null) write(key, text); }
+
 /** Unsent text survives closing the panel, a reload and a lost session. Key: "edit:<postId>" or "comment:<postId>:<parentId>". */
 export function useDraft(key: string, initial: string) {
   const stored = useSyncExternalStore(subscribe, () => read(key), () => null);

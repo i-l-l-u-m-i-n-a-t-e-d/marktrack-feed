@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import { diffStats } from "@/lib/diff/prose";
 import { DomainError } from "@/lib/errors";
 import { normalizeMarkdown } from "@/lib/markdown/policy";
+import { getVersion } from "./history";
 
 /** A transaction. Callers get one from withTransaction(). */
 export type Tx = Db;
@@ -45,7 +46,9 @@ async function writeVersion(tx: Tx, input: { postId: string; editorId: string; e
   const post = await lockPost(tx, input.postId);
   if (post.deletedAt) throw new DomainError(409, "POST_IN_TRASH");
   if (post.currentVersion !== input.expectedVersion) {
-    const [base, current] = await Promise.all([revision(tx, post.id, input.expectedVersion), revision(tx, post.id, post.currentVersion)]);
+    // One after the other: a transaction has a single connection.
+    const base = await getVersion(tx, post.id, input.expectedVersion);
+    const current = await getVersion(tx, post.id, post.currentVersion);
     throw new DomainError(409, "EDIT_CONFLICT", { base, current });
   }
   const { title, body } = clean(input.title, input.body);

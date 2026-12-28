@@ -11,5 +11,4 @@ export const CAST = [
   { username: "kenji_watanabe", name: "Kenji Watanabe", joined: 377, edits: 5, talk: 5, reacts: 7, likes: ["new_angle", "exemplary"], bio: "Interaction designer testing form states, focus order and editorial review queues." },
   { username: "owen_gallagher", name: "Owen Gallagher", joined: 341, edits: 2, talk: 2, reacts: 3, likes: ["new_angle", "changed_mind"], bio: "Paints on weekends. Mostly leaves questions in the margin and catches typos." },
 ];
-/** Public on purpose: it is printed on the login page and in the README. */
-export const DEMO_PASSWORD = "palimpsest-demo";
+export { DEMO_PASSWORD } from "../../src/lib/auth/demo.ts";

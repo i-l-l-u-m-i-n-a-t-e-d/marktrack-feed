@@ -46,6 +46,13 @@ test("a guest can read everything and is asked to log in only to write @phone", 
   await expect(page).toHaveURL(/\/login\?next=.*mode%3Dedit|\/login\?next=.*mode%253Dedit/);
 });
 
+for (const path of ["/login", "/signup"]) test(`${path} has a way back to the feed @phone`, async ({ page }) => {
+  await open(page, path);
+  await page.getByRole("link", { name: "Back to the feed" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("article").first()).toBeVisible();
+});
+
 test("the whole feed can be paged without repeats or gaps", async ({ request }) => {
   const seen: string[] = [];
   let cursor: string | null = null;

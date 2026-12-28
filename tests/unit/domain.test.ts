@@ -3,13 +3,14 @@ import { asc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { addComment, editComment, setCommentDeleted } from "@/lib/comments/service";
 import { buildCommentTree, type CommentNode } from "@/lib/comments/tree";
-import { createPost, restorePost, revertPost, trashPost, updatePost, type Tx } from "@/lib/posts/service";
+import { createPost, restorePost, revertPost, trashPost, updatePost } from "@/lib/posts/service";
 
 const db = drizzle({ client: new PGlite(), schema: s });
-const tx = <T,>(f: (t: Tx) => Promise<T>) => db.transaction((t) => f(t as unknown as Tx));
+const tx = <T,>(f: (t: Db) => Promise<T>) => db.transaction((t) => f(t as unknown as Db));
 const code = (p: Promise<unknown>) => p.then(() => "OK", (e) => e.code ?? e.cause?.code);
 
 beforeAll(() => migrate(db, { migrationsFolder: "./drizzle" }));
@@ -33,6 +34,16 @@ describe("posts and versions", () => {
     const err = await tx((t) => updatePost(t, { postId: p.id, editorId: "c", expectedVersion: 1, body: "From C" })).catch((e) => e);
     expect(err).toMatchObject({ status: 409, code: "EDIT_CONFLICT", data: { base: { version: 1 }, current: { version: 2, body: "From B" } } });
     expect((await db.select().from(s.posts))[0]).toMatchObject({ currentVersion: 2, bodyMarkdown: "From B" });
+  });
+  it("a change that lands between the read and the write is noticed", async () => {
+    const seen = await seed();
+    await updatePost(db as unknown as Db, { postId: seen.id, editorId: "b", expectedVersion: 1, body: "From B" });
+    const late = (post: typeof seen) => updatePost(db as unknown as Db, { postId: post.id, editorId: "c", expectedVersion: 1, body: "From C" }, post);
+    expect(await late(seen).catch((e) => e)).toMatchObject({ code: "EDIT_CONFLICT", data: { current: { body: "From B" } } });
+    const other = await seed();
+    await trashPost(db as unknown as Db, { postId: other.id, actorId: "b" });
+    expect(await code(late(other))).toBe("POST_IN_TRASH");
+    expect(await db.select().from(s.postRevisions)).toHaveLength(3);
   });
   it("saving without changes creates no version", async () => {
     const p = await seed();

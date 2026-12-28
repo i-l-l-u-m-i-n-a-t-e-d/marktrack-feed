@@ -1,19 +1,22 @@
 "use client";
-import { loadPage } from "@/lib/client-api";
 import { useActionState } from "react";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn, signUp, type AuthFailure } from "@/lib/auth/client";
 import { safeReturnTo } from "@/lib/auth/return-to";
+import { loadPage } from "@/lib/client-api";
 
-const signInSchema = z.object({ email: z.email("Enter a valid email address."), password: z.string().min(1, "Enter your password.") });
-const signUpSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name.").max(60, "Use at most 60 characters."),
-  username: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, "Use 3 to 24 letters, digits or underscores."),
-  email: z.email("Enter a valid email address."),
-  password: z.string().min(8, "Use at least 8 characters.").max(128, "Use at most 128 characters."),
-});
+// The server decides. These checks only answer sooner, so they stay small enough not to need a library.
+const EMAIL = [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address."] as const;
+const RULES = {
+  login: { email: EMAIL, password: [/./, "Enter your password."] },
+  signup: {
+    name: [/^.{1,60}$/, "Enter your name, up to 60 characters."],
+    username: [/^[a-z0-9_]{3,24}$/, "Use 3 to 24 letters, digits or underscores."],
+    email: EMAIL,
+    password: [/^.{8,128}$/, "Use 8 to 128 characters."],
+  },
+} as const;
 
 interface State { fields: Record<string, string>; form: string | null; values: Record<string, string> }
 const FIELD_OF: Record<string, string> = { USERNAME: "username", USER_ALREADY: "email", INVALID_USERNAME: "username", INVALID_EMAIL: "email", PASSWORD: "password" };
@@ -26,12 +29,13 @@ function place(failure: AuthFailure): Pick<State, "fields" | "form"> {
 
 export function AuthForm({ mode, next }: { mode: "login" | "signup"; next: string }) {
   const [state, submit, pending] = useActionState<State, FormData>(async (_previous, data) => {
-    const values = Object.fromEntries([...data].map(([key, value]) => [key, String(value)]));
-    const parsed = (mode === "login" ? signInSchema : signUpSchema).safeParse(values);
-    if (!parsed.success) return { values, form: null, fields: Object.fromEntries(parsed.error.issues.map((issue) => [issue.path[0], issue.message]).reverse()) };
-    const failure = mode === "login" ? await signIn(parsed.data as z.infer<typeof signInSchema>) : await signUp(parsed.data as z.infer<typeof signUpSchema>);
+    const values: Record<string, string> = Object.fromEntries([...data].map(([key, value]) => [key, String(value)]));
+    const { name = "", username = "", email = "", password = "" } = values;
+    const sent = { name: name.trim(), username: username.trim().toLowerCase(), email: email.trim(), password };
+    const fields = Object.fromEntries(Object.entries(RULES[mode]).filter(([key, [rule]]) => !rule.test(sent[key as keyof typeof sent])).map(([key, [, message]]) => [key, message]));
+    if (Object.keys(fields).length) return { values, form: null, fields };
+    const failure = mode === "login" ? await signIn({ email: sent.email, password }) : await signUp(sent);
     if (failure) return { values, ...place(failure) };
-    // A full page load, so nothing rendered for a guest survives.
     loadPage(safeReturnTo(next));
     return new Promise<State>(() => {}); // stay pending until the browser leaves
   }, { fields: {}, form: null, values: {} });

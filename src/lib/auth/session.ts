@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -14,6 +15,7 @@ export const getSession = cache(async (): Promise<CurrentUser | null> => {
   const requestHeaders = await headers();
   // Guests are most visitors. Without a cookie there is nothing to look up.
   if (!requestHeaders.get("cookie")?.includes(SESSION_COOKIE)) return null;
+  await io(); // pages prepared ahead of a click stop here instead of waking the database
   const result = await retryOnce(() => getAuth().api.getSession({ headers: requestHeaders }));
   if (!result?.user.username) return null;
   const { id, username, name, createdAt } = result.user;

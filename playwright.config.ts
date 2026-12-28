@@ -11,7 +11,8 @@ export default defineConfig({
   workers: 2,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "line",
-  use: { baseURL, trace: "retain-on-failure" },
+  // Containers give /dev/shm 64 MB, and Chromium crashes when it runs out.
+  use: { baseURL, trace: "retain-on-failure", launchOptions: { args: ["--disable-dev-shm-usage"] } },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "phone", use: { ...devices["Pixel 7"] }, grep: /@phone/ },

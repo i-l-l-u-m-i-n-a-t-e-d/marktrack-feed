@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { z } from "zod";
-import { getDb, withTransaction, type Db } from "@/db";
+import { getDb, read, withTransaction, type Db } from "@/db";
 import { mapDbError } from "@/db/errors";
 import { appOrigins } from "@/lib/auth/origins";
 import { requireSession } from "@/lib/auth/session";
@@ -127,8 +127,8 @@ export function change<T>(user: CurrentUser, kind: keyof typeof BUDGETS, fn: (tx
   });
 }
 
-/** The same for a change that is one statement and needs no transaction. */
-export async function quickChange<T>(user: CurrentUser, kind: keyof typeof BUDGETS, fn: (db: Db) => Promise<T>): Promise<T> {
-  await spend(user.id, kind);
-  return fn(getDb());
+/** The same for a change that is one statement. What it needs to know first is read while the budget is counted. */
+export async function quickChange<T, Known = undefined>(user: CurrentUser, kind: keyof typeof BUDGETS, write: (db: Db, known: NoInfer<Known>) => Promise<T>, look?: (db: Db) => Promise<Known>): Promise<T> {
+  const [known] = await Promise.all([look ? read(look) : undefined, spend(user.id, kind)]);
+  return write(getDb(), known as Known);
 }

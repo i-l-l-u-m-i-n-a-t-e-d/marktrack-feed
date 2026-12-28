@@ -1,4 +1,5 @@
 // Connections. Neon in the cloud, plain Postgres on localhost, one interface for both.
+import { io } from "next/cache";
 import { neon, Pool as NeonPool } from "@neondatabase/serverless";
 import { drizzle as drizzleHttp } from "drizzle-orm/neon-http";
 import { drizzle as drizzleWs } from "drizzle-orm/neon-serverless";
@@ -67,7 +68,8 @@ export function withTransaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
 }
 
 /** For reads. The database sleeps when idle, and the first query after that can fail while it wakes up. */
-export function read<T>(fn: (db: Db) => Promise<T>): Promise<T> {
+export async function read<T>(fn: (db: Db) => Promise<T>): Promise<T> {
+  await io(); // pages prepared ahead of a click stop here instead of waking the database
   return retryOnce(() => fn(getDb()));
 }
 

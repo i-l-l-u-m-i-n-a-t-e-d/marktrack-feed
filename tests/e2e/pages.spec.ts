@@ -59,20 +59,22 @@ test("the whole feed can be paged without repeats or gaps", async ({ request }) 
   expect(seen).toContain(post.id);
 });
 
-for (const theme of ["light", "dark"] as const) {
-  test(`no accessibility errors, ${theme} @phone`, async ({ page }) => {
-    test.setTimeout(60_000);
-    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await logIn(page, ann);
+const SCREENS: Record<string, () => string> = {
+  feed: () => "/", "co-edited": () => "/?view=co-edited", trash: () => "/?view=trash",
+  history: () => `/?post=${post.id}&tab=history`, comments: () => `/?post=${post.id}&tab=comments`, editor: () => `/?post=${post.id}&mode=edit`,
+  profile: () => `/@${ann.username}`, about: () => "/about", login: () => "/login", signup: () => "/signup",
+};
+for (const theme of ["light", "dark"] as const) for (const [name, path] of Object.entries(SCREENS)) {
+  test(`${name}, ${theme}: accessible and quiet @phone`, async ({ page }) => {
     const problems: string[] = [];
     page.on("console", (m) => { if (["error", "warning"].includes(m.type())) problems.push(`console: ${m.text()}`); });
     page.on("pageerror", (e) => problems.push(`page: ${e.message}`));
-    for (const path of ["/", "/?view=co-edited", "/?view=trash", `/?post=${post.id}&tab=history`, `/?post=${post.id}&tab=comments`, `/?post=${post.id}&mode=edit`, `/@${ann.username}`, "/about", "/signup"]) {
-      await open(page, path);
-      await page.waitForLoadState("networkidle");
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-      problems.push(...violations.map((v) => `${path}: ${v.id} at ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`));
-    }
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    if (!["login", "signup"].includes(name)) await logIn(page, ann);
+    await open(page, path());
+    await page.waitForLoadState("networkidle");
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    problems.push(...violations.map((v) => `${v.id} at ${v.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`));
     expect(problems).toEqual([]);
   });
 }

@@ -12,7 +12,7 @@ export function TrashDialog({ post, open, onOpenChange, onConfirm, pending }: { 
   const id = useId();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent showCloseButton={false}>
         <form onSubmit={(e) => { e.preventDefault(); onConfirm(reason); }} className="contents">
           <DialogHeader>
             <DialogTitle>Move to Trash?</DialogTitle>

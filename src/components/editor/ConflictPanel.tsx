@@ -1,6 +1,7 @@
 "use client";
 import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { diffProse } from "@/lib/diff/prose";
 import type { MergeBlock } from "@/lib/diff/merge";
 import type { EditConflict } from "@/types/post";
 
@@ -39,16 +40,22 @@ export function ConflictPanel({ conflict, mine, blocks, onDone }: { conflict: Ed
 
 function Choice({ label, mine, theirs, name, value, onChange }: { label: string; mine: string; theirs: string; name: string; value?: Side; onChange: (side: Side) => void }) {
   const group = useId();
-  const option = (side: Side, title: string, text: string) => (
+  const option = (side: Side, title: string, text: string, other: string) => (
     <label className="block cursor-pointer rounded-md border border-border p-3 has-checked:border-foreground has-checked:bg-surface-subtle has-focus-visible:outline-2 has-focus-visible:outline-ring">
       <span className="flex items-center gap-2 font-medium"><input type="radio" name={group} checked={value === side} onChange={() => onChange(side)} className="accent-foreground outline-none" />{title}</span>
-      <span className="mt-2 block font-serif text-[1rem] leading-6 whitespace-pre-wrap wrap-anywhere">{text.trim() || <em className="text-muted-foreground">Removed</em>}</span>
+      <span className="mt-2 block font-serif text-[1rem] leading-6 whitespace-pre-wrap wrap-anywhere">{text.trim() ? <Distinct text={text} from={other} /> : <em className="text-muted-foreground">Removed</em>}</span>
     </label>
   );
   return (
     <fieldset>
       <legend className="mb-2 text-meta text-muted-foreground">{label}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">{option("mine", "Keep mine", mine)}{option("theirs", `Keep ${name}’s`, theirs)}</div>
+      <div className="grid gap-2 sm:grid-cols-2">{option("mine", "Keep mine", mine, theirs)}{option("theirs", `Keep ${name}’s`, theirs, mine)}</div>
     </fieldset>
   );
+}
+
+/** The text of one side, with the words the other side does not have marked. */
+function Distinct({ text, from }: { text: string; from: string }) {
+  return diffProse(from, text).filter((part) => part.type !== "removed")
+    .map((part, i) => part.type === "added" ? <mark key={i} className="rounded-xs bg-diff-add-strong-bg text-diff-add-fg box-decoration-clone">{part.text}</mark> : part.text);
 }

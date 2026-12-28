@@ -46,7 +46,10 @@ export function Commands({ viewer }: { viewer: CurrentUser | null }) {
   useEffect(() => { try { if (localStorage.getItem("single-keys") === "off") setSuspended(true); } catch { /* default: on */ } }, [setSuspended]);
   const toggleSingleKeys = () => { setSuspended(!suspended); try { localStorage.setItem("single-keys", suspended ? "on" : "off"); } catch { /* lasts for this visit */ } };
 
-  const show = (what: "palette" | "help") => { setCard(onFeed ? currentCard(url.post)?.actions ?? null : null); setQuery(""); setOpen(what); };
+  const prepare = () => { setCard(onFeed ? currentCard(url.post)?.actions ?? null : null); setQuery(""); };
+  const show = (what: "palette" | "help") => { prepare(); setOpen(what); };
+  /** Works in search fields too, but in the editor the same keys insert a link. */
+  const toggle = (event: KeyboardEvent) => { if (event.target instanceof HTMLTextAreaElement) return; prepare(); setOpen((now) => (now === "palette" ? null : "palette")); };
   useEffect(() => {
     const listen = (e: Event) => show((e as CustomEvent<"palette" | "help">).detail);
     window.addEventListener(OPEN, listen);
@@ -87,7 +90,7 @@ export function Commands({ viewer }: { viewer: CurrentUser | null }) {
   };
   const free = open === null, feedOnly = { enabled: free && onFeed };
   useHotkeys([
-    { hotkey: "Mod+K", callback: () => (open === "palette" ? setOpen(null) : show("palette")), options: { ignoreInputs: true } },
+    { hotkey: "Mod+K", callback: toggle, options: { ignoreInputs: false } },
     { hotkey: "Mod+Z", callback: () => { undoLatest(); }, options: { enabled: free, ignoreInputs: true, preventDefault: false } },
     { hotkey: "Escape", callback: closePanel, options: { ...feedOnly, ignoreInputs: true, preventDefault: false } },
     ...commands.flatMap((c) => (c.keys ? [{ hotkey: c.keys, callback: c.run, options: { enabled: free } }] : [])),

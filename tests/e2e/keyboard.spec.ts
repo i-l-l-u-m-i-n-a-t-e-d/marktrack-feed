@@ -76,3 +76,18 @@ test("the palette finds a post and a command", async ({ page }) => {
   await page.getByRole("option", { name: "Trash", exact: false }).last().click();
   await expect(page).toHaveURL(/view=trash/);
 });
+
+test("Ctrl+K closes the palette, opens it from the search field, and inserts a link in the editor", async ({ page }) => {
+  const palette = page.getByRole("dialog", { name: "Commands" });
+  await page.getByRole("searchbox").first().click();
+  await page.keyboard.press("Control+k");
+  await expect(palette).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await expect(palette).toHaveCount(0);
+  await open(page, "/?mode=new");
+  await page.getByLabel("Text", { exact: true }).fill("word");
+  await page.getByLabel("Text", { exact: true }).selectText();
+  await page.keyboard.press("Control+k");
+  await expect(page.getByLabel("Text", { exact: true })).toHaveValue(/\[word\]\(/);
+  await expect(palette).toHaveCount(0);
+});

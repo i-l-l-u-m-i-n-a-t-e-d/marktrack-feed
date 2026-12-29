@@ -56,7 +56,7 @@ function Panel({ post, title }: { post: PostCard; title: (label: string) => Reac
           ))}
         </nav>
       </header>
-      <div ref={scroller} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(2rem,env(safe-area-inset-bottom))] outline-none xl:pr-3 xl:pl-6">
+      <div ref={scroller} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-20 outline-none xl:pr-3 xl:pl-6">
         {tab === "history" ? <HistoryPanel post={post} /> : <CommentsPanel post={post} />}
       </div>
     </>

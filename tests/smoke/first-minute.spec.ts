@@ -9,6 +9,9 @@ test("read, log in, react, comment, edit, look at history, visit a profile, log 
   page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
   page.on("pageerror", (e) => problems.push(e.message));
 
+  // Netlify lays its own toolbar over previews, on a phone right over the save button. The live site does not have it.
+  await page.route("**/.netlify/scripts/cdp", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+
   const start = Date.now();
   await open(page, "/");
   const card = page.getByRole("article").first();

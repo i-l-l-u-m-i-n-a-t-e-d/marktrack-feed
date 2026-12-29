@@ -47,7 +47,7 @@ export function ReactionBar({ post, open, setOpen, onCompare }: { post: PostCard
         );
       })}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-meta")} aria-label={total ? "React, or see who reacted" : "React"}>
+        <PopoverTrigger className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-meta")} aria-label={total ? (readOnly ? "See who reacted" : "React, or see who reacted") : undefined}>
           <IconMoodPlus size={16} stroke={1.5} aria-hidden />{total === 0 && (readOnly ? "No reactions" : "React")}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-84 max-w-[calc(100vw-2rem)] gap-0 p-1.5">

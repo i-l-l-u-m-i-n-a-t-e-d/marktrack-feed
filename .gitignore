@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+.neon
+
+# Tests and Netlify
+test-results/
+playwright-report/
+tests/.auth/
+.netlify/
+next-env.d.ts

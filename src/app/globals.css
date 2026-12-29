@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Set by what-input. Anything a keyboard user triggers appears at once, without motion. */
+@custom-variant keyboard (&:where([data-whatinput="keyboard"], [data-whatinput="keyboard"] *));
+
+/*
+ * Ink on warm paper. Colors are Flexoki 2.0 by Steph Ango (MIT), with the steps that fail WCAG AA
+ * moved one step darker or lighter. Blue is for links and focus, olive for additions, red for removals
+ * and Trash, cyan for restoring, ochre for your own reactions.
+ */
+:root {
+  --background: oklch(0.9901 0.0161 95.2);
+  --scrim: rgb(16 15 15 / 0.24);
+  --surface-subtle: oklch(0.9537 0.0147 98.3);
+  --surface-elevated: oklch(0.9901 0.0161 95.2);
+  --surface-hover: oklch(0.9174 0.0149 98.3);
+  --surface-active: oklch(0.8810 0.0137 97.5);
+  --foreground: oklch(0.1696 0.0017 17.3);
+  --muted-foreground: oklch(0.4531 0.0050 91.5);
+  --subtle-foreground: oklch(0.5375 0.0078 97.4);
+  --border: oklch(0.8810 0.0137 97.5);
+  --border-strong: oklch(0.8463 0.0137 102.1);
+  --input: oklch(0.6169 0.0078 88.7);
+  --primary: oklch(0.1696 0.0017 17.3);
+  --primary-foreground: oklch(0.9901 0.0161 95.2);
+  --accent-ink: oklch(0.4818 0.1315 254.8);
+  --accent-surface: oklch(0.9345 0.0118 190.4);
+  --ring: oklch(0.4818 0.1315 254.8);
+  --destructive: oklch(0.5042 0.1648 27.8);
+  --destructive-foreground: oklch(0.9901 0.0161 95.2);
+  --destructive-subtle: oklch(0.9312 0.0370 43.1);
+  --destructive-subtle-fg: oklch(0.4468 0.1448 27.8);
+  --restore: oklch(0.4831 0.0750 187.6);
+  --restore-subtle: oklch(0.9398 0.0273 157.4);
+  --restore-subtle-fg: oklch(0.3898 0.0584 186.7);
+  --diff-add-bg: oklch(0.9403 0.0408 108.7);
+  --diff-add-strong-bg: oklch(0.8969 0.0633 112.5);
+  --diff-add-fg: oklch(0.3898 0.0900 122.1);
+  --diff-add-border: oklch(0.7227 0.1178 117.2);
+  --diff-del-bg: oklch(0.9312 0.0370 43.1);
+  --diff-del-strong-bg: oklch(0.8817 0.0641 36.4);
+  --diff-del-fg: oklch(0.3633 0.1089 27.0);
+  --diff-del-border: oklch(0.6834 0.1523 29.8);
+  --reaction-bg: oklch(0.9537 0.0147 98.3);
+  --reaction-fg: oklch(0.4531 0.0050 91.5);
+  --reaction-active-bg: oklch(0.9409 0.0422 68.4);
+  --reaction-active-fg: oklch(0.3971 0.1006 46.5);
+  --reaction-active-border: oklch(0.7282 0.1430 52.7);
+  --selection-bg: oklch(0.9139 0.0866 93.2);
+  --selection-fg: oklch(0.1696 0.0017 17.3);
+  --activity-0: oklch(0.9174 0.0149 98.3);
+  --activity-1: oklch(0.8969 0.0633 112.5);
+  --activity-2: oklch(0.8100 0.0985 115.5);
+  --activity-3: oklch(0.6049 0.1321 121.2);
+  --activity-4: oklch(0.4854 0.1161 123.0);
+  --inspector: 24rem;
+}
+
+.dark {
+  --background: oklch(0.1696 0.0017 17.3);
+  --scrim: rgb(0 0 0 / 0.6);
+  --surface-subtle: oklch(0.2228 0.0025 67.7);
+  --surface-elevated: oklch(0.2734 0.0023 67.7);
+  --surface-hover: oklch(0.3214 0.0038 84.6);
+  --surface-active: oklch(0.3651 0.0044 67.7);
+  --foreground: oklch(0.8463 0.0137 102.1);
+  --muted-foreground: oklch(0.6956 0.0103 93.6);
+  --subtle-foreground: oklch(0.6169 0.0078 88.7);
+  --border: oklch(0.3214 0.0038 84.6);
+  --border-strong: oklch(0.3651 0.0044 67.7);
+  --input: oklch(0.5375 0.0078 97.4);
+  --primary: oklch(0.8463 0.0137 102.1);
+  --primary-foreground: oklch(0.1696 0.0017 17.3);
+  --accent-ink: oklch(0.6815 0.0849 239.8);
+  --accent-surface: oklch(0.2132 0.0247 249.0);
+  --ring: oklch(0.6815 0.0849 239.8);
+  --destructive: oklch(0.6834 0.1523 29.8);
+  --destructive-foreground: oklch(0.1696 0.0017 17.3);
+  --destructive-subtle: oklch(0.2133 0.0318 23.3);
+  --destructive-subtle-fg: oklch(0.6834 0.1523 29.8);
+  --restore: oklch(0.7340 0.0968 180.7);
+  --restore-subtle: oklch(0.2250 0.0210 185.2);
+  --restore-subtle-fg: oklch(0.8127 0.0791 179.4);
+  --diff-add-bg: oklch(0.2253 0.0324 119.3);
+  --diff-add-strong-bg: oklch(0.2806 0.0564 120.9);
+  --diff-add-fg: oklch(0.8100 0.0985 115.5);
+  --diff-add-border: oklch(0.4854 0.1161 123.0);
+  --diff-del-bg: oklch(0.2133 0.0318 23.3);
+  --diff-del-strong-bg: oklch(0.2639 0.0618 25.1);
+  --diff-del-fg: oklch(0.7784 0.1160 30.3);
+  --diff-del-border: oklch(0.4468 0.1448 27.8);
+  --reaction-bg: oklch(0.2228 0.0025 67.7);
+  --reaction-fg: oklch(0.7721 0.0128 96.5);
+  --reaction-active-bg: oklch(0.2257 0.0302 54.3);
+  --reaction-active-fg: oklch(0.7282 0.1430 52.7);
+  --reaction-active-border: oklch(0.4954 0.1334 44.8);
+  --selection-bg: oklch(0.3036 0.0583 90.1);
+  --selection-fg: oklch(0.8463 0.0137 102.1);
+  --activity-0: oklch(0.2734 0.0023 67.7);
+  --activity-1: oklch(0.2806 0.0564 120.9);
+  --activity-2: oklch(0.4854 0.1161 123.0);
+  --activity-3: oklch(0.6049 0.1321 121.2);
+  --activity-4: oklch(0.7227 0.1178 117.2);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-scrim: var(--scrim);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-surface: var(--accent-surface);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-fg: var(--destructive-subtle-fg);
+  --color-restore: var(--restore);
+  --color-restore-subtle: var(--restore-subtle);
+  --color-restore-subtle-fg: var(--restore-subtle-fg);
+  --color-diff-add-bg: var(--diff-add-bg);
+  --color-diff-add-strong-bg: var(--diff-add-strong-bg);
+  --color-diff-add-fg: var(--diff-add-fg);
+  --color-diff-add-border: var(--diff-add-border);
+  --color-diff-del-bg: var(--diff-del-bg);
+  --color-diff-del-strong-bg: var(--diff-del-strong-bg);
+  --color-diff-del-fg: var(--diff-del-fg);
+  --color-diff-del-border: var(--diff-del-border);
+  --color-reaction-bg: var(--reaction-bg);
+  --color-reaction-fg: var(--reaction-fg);
+  --color-reaction-active-bg: var(--reaction-active-bg);
+  --color-reaction-active-fg: var(--reaction-active-fg);
+  --color-reaction-active-border: var(--reaction-active-border);
+  --color-selection-bg: var(--selection-bg);
+  --color-selection-fg: var(--selection-fg);
+  --color-activity-0: var(--activity-0);
+  --color-activity-1: var(--activity-1);
+  --color-activity-2: var(--activity-2);
+  --color-activity-3: var(--activity-3);
+  --color-activity-4: var(--activity-4);
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface-elevated);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--surface-subtle);
+  --color-secondary: var(--surface-subtle);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--surface-hover);
+  --color-accent-foreground: var(--foreground);
+
+  --font-sans: var(--font-sans-latin), var(--font-sans-ext), system-ui, sans-serif;
+  --font-serif: var(--font-serif-latin), var(--font-serif-ext), Georgia, serif;
+  --font-mono: var(--font-mono-latin), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-read: 1.125rem;
+  --text-read--line-height: 1.8125rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 2rem;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+
+  --container-read: 41rem;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply bg-background; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  /* An open window dims the page. The strip kept free for the scrollbar has to dim with it. */
+  html:has([data-slot="dialog-overlay"]:not([data-ending-style]), [data-slot="drawer-overlay"]:not([data-ending-style])) { background: linear-gradient(var(--scrim), var(--scrim)), var(--background); }
+  body { @apply min-h-dvh bg-background font-sans text-ui text-foreground antialiased; }
+  ::selection { background: var(--selection-bg); color: var(--selection-fg); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  time, .nums { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* Text written by people: posts, comments, previews. Only the elements the renderer allows. */
+@layer components {
+  .prose { @apply font-serif text-read; overflow-wrap: anywhere; font-optical-sizing: auto; hanging-punctuation: first; }
+  .prose-small { font-size: 1rem; line-height: 1.5625rem; }
+  .prose > * + * { margin-top: 0.9em; }
+  .prose :is(h2, h3, h4, h5, h6) { font-weight: 600; line-height: 1.3; margin-top: 1.4em; text-wrap: balance; }
+  .prose :is(h2, h3, h4, h5, h6) + * { margin-top: 0.4em; }
+  .prose > :first-child { margin-top: 0; }
+  .prose h2 { font-size: 1.1875em; }
+  .prose h3 { font-size: 1.0625em; }
+  .prose :is(h4, h5, h6) { font-size: 1em; }
+  .prose a { color: var(--accent-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in oklab, var(--accent-ink) 45%, transparent); }
+  .prose a:hover { text-decoration-color: currentColor; }
+  .prose strong { font-weight: 650; }
+  .prose :is(ul, ol) { padding-inline-start: 1.4em; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li::marker { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .prose li + li, .prose li > :is(ul, ol) { margin-top: 0.3em; }
+  .prose li > p + p { margin-top: 0.6em; }
+  .prose .contains-task-list { list-style: none; padding-inline-start: 0.2em; }
+  .prose blockquote { border-inline-start: 2px solid var(--border-strong); padding-inline-start: 1em; color: var(--muted-foreground); }
+  .prose blockquote > * + * { margin-top: 0.6em; }
+  .prose :is(code, pre) { font-family: var(--font-mono); font-size: 0.84em; }
+  .prose :not(pre) > code { background: var(--surface-subtle); padding: 0.12em 0.3em; border-radius: 2px; }
+  .prose pre { background: var(--surface-subtle); padding: 0.9em 1em; overflow-x: auto; line-height: 1.55; overflow-wrap: normal; }
+  .prose pre code { font-size: 1em; }
+  .prose hr { border: 0; border-top: 1px solid var(--border-strong); margin-block: 1.6em; }
+  .prose table { border-collapse: collapse; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+  .prose :is(th, td) { padding: 0.35em 0.8em 0.35em 0; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
+  .prose th { font-weight: 600; border-bottom-color: var(--border-strong); }
+}
+
+/* A version number drawn as a small stack of sheets: one more edge for every version, up to three. */
+@layer components {
+  .sheets { position: relative; border: 1px solid var(--border-strong); background: var(--background); border-radius: 2px; }
+  .sheets[data-depth="2"] { box-shadow: 2px 2px 0 -1px var(--background), 2px 2px 0 0 var(--border-strong); }
+  .sheets[data-depth="3"] { box-shadow: 2px 2px 0 -1px var(--background), 2px 2px 0 0 var(--border-strong), 4px 4px 0 -1px var(--background), 4px 4px 0 0 var(--border-strong); }
+  a:hover > .sheets, button:hover > .sheets { border-color: var(--accent-ink); color: var(--accent-ink); }
+}

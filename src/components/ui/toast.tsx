@@ -23,7 +23,8 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
       data-slot="toast-viewport"
       aria-label="Notifications"
       className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-4 z-[100] mx-auto w-auto max-w-sm rounded-lg focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        // Clear of the badge that Netlify pins to the bottom right corner, so "Undo" stays within reach.
+        "pointer-events-none fixed inset-x-4 bottom-16 z-[100] mx-auto w-auto max-w-sm rounded-lg focus-visible:ring-2 focus-visible:ring-ring sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
         className
       )}
       {...props}

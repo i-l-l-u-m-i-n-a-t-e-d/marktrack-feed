@@ -24,8 +24,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: bootScript }} /></head>
       <body>
+        {/* First in <body>, not in <head>: Netlify adds text to <head>, and React would then reject the whole page. */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <a href="#content" className="fixed top-2 left-2 z-[110] -translate-y-20 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:translate-y-0">Skip to content</a>
         <Providers>{children}</Providers>
       </body>

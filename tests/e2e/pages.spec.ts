@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { logIn, newPerson, newPost, open, PASSWORD, randomAddress, type Person } from "./helpers";
 
 let ann: Person, post: { id: string; title: string };
-test.beforeAll(async ({ baseURL }) => { ann = await newPerson(baseURL!, "Ann Writer"); post = await newPost(ann); await ann.api.patch(`/api/posts/${post.id}`, { data: { title: post.title, body: "The first line, changed.", expectedVersion: 1 } }); });
+test.beforeAll(async ({ baseURL }) => { ann = await newPerson(baseURL!, "Ann Writer"); post = await newPost(ann); await ann.api.patch(`/api/posts/${post.id}`, { data: { title: post.title, body: "The first line, changed.", expectedVersion: 1 } }); const gone = await newPost(ann); await ann.api.delete(`/api/posts/${gone.id}`, { data: {} }); });
 
 test("sign up, stay signed in, log out, log in @phone", async ({ page, isMobile }) => {
   const username = `t_${Date.now().toString(36)}${isMobile ? "p" : "d"}`;
@@ -85,3 +85,20 @@ for (const theme of ["light", "dark"] as const) for (const [name, path] of Objec
     expect(problems).toEqual([]);
   });
 }
+
+// On the free plan Netlify writes a comment into <head> and a script after </html>. React must still accept the page:
+// if it does not, it throws away the finished HTML and draws everything again.
+test("the page survives what the host adds to it @phone", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.route((url) => url.pathname === "/about", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(/(<head><meta charSet="utf-8"\/>)/, "$1\n<!-- Hosted\n     somewhere. -->") + "\n<script async data-host></script>";
+    expect(html).toContain("Hosted");
+    await route.fulfill({ response, body: html });
+  });
+  await open(page, "/about");
+  await expect(page.locator("script[data-host]")).toHaveCount(1);
+  expect(problems).toEqual([]);
+});
